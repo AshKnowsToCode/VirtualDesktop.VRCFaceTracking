@@ -198,7 +198,8 @@ public enum RingReadResult
 /// <summary>
 /// One reader of a ring; any number can read at once. Opens an existing ring only (never creates one, so it cannot
 /// leave a wrong-sized map behind for the writer). Follows writer restarts (new start tick) and counts slots lost to
-/// a reader that fell more than a ring behind. Not thread-safe: one thread reads.
+/// a reader that fell more than a ring behind. Slots an old writer committed after the reader's last poll and before a
+/// restart are lost uncounted (at most one poll interval). Not thread-safe: one thread reads.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public sealed class RingReader : IDisposable
