@@ -34,7 +34,9 @@
 
   <ItemGroup>
     <Reference Include="VRCFaceTracking.Core">
-      <HintPath>..\..\..\3rdParty\VRCFaceTracking\VRCFaceTracking.Core.dll</HintPath>
+      <!-- Fusion fork: the bundled stock Core, so the module still runs on stock VRCFaceTracking (as RealWhyKnot's dcf4e4f) -->
+      <HintPath>3rdParty\VRCFaceTracking.Core.dll</HintPath>
+      <Private>false</Private>
     </Reference>
   </ItemGroup>
 

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
@@ -12,7 +13,7 @@ using VRCFaceTracking.Core.Params.Expressions;
 
 namespace VirtualDesktop.FaceTracking
 {
-    public unsafe class TrackingModule : ExtTrackingModule
+    public unsafe partial class TrackingModule : ExtTrackingModule
     {
         #region Constants
         private const string BodyStateMapName = "VirtualDesktop.BodyState";
@@ -82,6 +83,7 @@ namespace VirtualDesktop.FaceTracking
             }
 
             (_eyeAvailable, _expressionAvailable) = (eyeAvailable, expressionAvailable);
+            InitializeFusion();   // Fusion fork: options and the tracking ring (TrackingModule.Fusion.cs)
             return (_eyeAvailable, _expressionAvailable);
         }
 
@@ -89,14 +91,21 @@ namespace VirtualDesktop.FaceTracking
         {
             if (Status == ModuleState.Active)
             {
-                if (_faceStateEvent.WaitOne(50))
+                if (_faceStateEvent.WaitOne(50) && _faceState != null)
                 {
-                    UpdateTracking();
+                    // Fusion fork: stamp the arrival, then work on one copy of the whole state instead of reading the
+                    // shared memory field by field while the Streamer may be rewriting it (TrackingModule.Fusion.cs).
+                    var tick = Stopwatch.GetTimestamp();
+                    FaceState state;
+                    var flags = CopyFaceState(&state);
+                    PublishFrame(&state, tick, flags);
+                    UpdateTracking(&state);
                 }
                 else
                 {
                     var faceState = _faceState;
                     IsTracking = faceState != null && (faceState->LeftEyeIsValid || faceState->RightEyeIsValid || faceState->IsEyeFollowingBlendshapesValid || (faceState->FaceFlags & 0b0001) != 0);
+                    PublishTimeout();
                 }
             }
             else
@@ -107,6 +116,7 @@ namespace VirtualDesktop.FaceTracking
 
         public override void Teardown()
         {
+            TeardownFusion();
             if (_faceState != null)
             {
                 _faceState = null;
@@ -134,16 +144,15 @@ namespace VirtualDesktop.FaceTracking
         /// <summary>
         /// Credit https://github.com/regzo2/VRCFaceTracking-QuestProOpenXR for calculations on converting from OpenXR weigths to VRCFT shapes
         /// </summary>
-        private void UpdateTracking()
+        private void UpdateTracking(FaceState* faceState)
         {
             var isTracking = false;
 
-            var faceState = _faceState;
             if (faceState != null)
             {
                 var expressions = faceState->ExpressionWeights;
 
-                if (_eyeAvailable && faceState->LeftEyeIsValid || faceState->RightEyeIsValid)
+                if (EyePoseValid(faceState))   // Fusion fork: stock precedence unless fixed in fusion-options.json
                 {                    
                     var leftEyePose = faceState->LeftEyePose;
                     var rightEyePose = faceState->RightEyePose;
@@ -151,7 +160,7 @@ namespace VirtualDesktop.FaceTracking
                     isTracking = true;
                 }
 
-                if (_eyeAvailable && faceState->IsEyeFollowingBlendshapesValid)
+                if (EyeExpressionsValid(faceState))   // Fusion fork: stock unless the eyelid fix is on
                 {
                     UpdateEyeExpressions(UnifiedTracking.Data.Eye, UnifiedTracking.Data.Shapes, expressions);
                     isTracking = true;

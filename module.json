@@ -1,11 +1,11 @@
 {
-  "ModuleId": "91A90618-B020-4064-8832-809B2CA2B3BC",
-  "AuthorName": "Virtual Desktop, Inc.",
+  "ModuleId": "A84A29AE-EBE5-453A-8C4C-C92D9C81204F",
+  "AuthorName": "Virtual Desktop, Inc. (fusion fork: nov-ash)",
   "DllFileName": "VirtualDesktop.FaceTracking.dll",
-  "DownloadUrl": "https://download.vrdesktop.net/files/VirtualDesktop.VRCFaceTracking.zip",
-  "ModuleDescription": "Provides face, eye and tongue tracking with various VR headsets when using Virtual Desktop",
-  "ModuleName": "Virtual Desktop",
-  "ModulePageUrl": "https://www.vrdesktop.net",
-  "UsageInstructions": "Make sure to install the Virtual Desktop Streamer version 1.30 or greater before activating this module",
-  "Version": "1.5"
+  "DownloadUrl": "",
+  "ModuleDescription": "Virtual Desktop face, eye and tongue tracking, plus the raw Quest Pro data (70 weights, confidences, arrival times) on the fusion tracking ring. Use instead of the stock Virtual Desktop module, never beside it.",
+  "ModuleName": "Virtual Desktop (Fusion)",
+  "ModulePageUrl": "https://github.com/guygodin/VirtualDesktop.VRCFaceTracking",
+  "UsageInstructions": "Make sure to install the Virtual Desktop Streamer version 1.30 or greater before activating this module. Switches: fusion-options.json next to the DLL.",
+  "Version": "1.5-fusion.1"
 }
