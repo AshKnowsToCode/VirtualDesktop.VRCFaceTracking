@@ -34,6 +34,7 @@ namespace VirtualDesktop.FaceTracking
             NewFace = 2,        // expression weights differ from the previous slot's
             TornRetried = 4,    // two copies differed (the Streamer was writing); copied again
             Unstable = 8,       // still differing after the last attempt
+            Replay = 16,        // from a recording being replayed (TrackingModule.Replay.cs), not live
         }
 
         /// <summary> fusion-options.json next to the DLL. Defaults keep the stock behaviour. </summary>
@@ -46,6 +47,8 @@ namespace VirtualDesktop.FaceTracking
             /// <summary> Gaze only when eye tracking is enabled and an eye is valid: stock reads
             /// <c>_eyeAvailable &amp;&amp; LeftEyeIsValid || RightEyeIsValid</c>. </summary>
             public bool EyeValidPrecedenceFix { get; set; }
+            /// <summary> Take the face from the tracking replay ring while a recording is replayed into it. </summary>
+            public bool AllowReplay { get; set; } = true;
         }
 
         #region Fusion fields
@@ -241,6 +244,10 @@ namespace VirtualDesktop.FaceTracking
 
         private void TeardownFusion()
         {
+            if (_replay != null)
+            {
+                StopReplay("stopped by teardown");
+            }
             LogStats(Stopwatch.GetTimestamp());
             _ring?.Dispose();
             _ring = null;

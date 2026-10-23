@@ -91,7 +91,11 @@ namespace VirtualDesktop.FaceTracking
         {
             if (Status == ModuleState.Active)
             {
-                if (_faceStateEvent.WaitOne(50) && _faceState != null)
+                if (Replaying())   // Fusion fork: a recording is being replayed (TrackingModule.Replay.cs)
+                {
+                    UpdateFromReplay();
+                }
+                else if (_faceStateEvent.WaitOne(50) && _faceState != null)
                 {
                     // Fusion fork: stamp the arrival, then work on one copy of the whole state instead of reading the
                     // shared memory field by field while the Streamer may be rewriting it (TrackingModule.Fusion.cs).

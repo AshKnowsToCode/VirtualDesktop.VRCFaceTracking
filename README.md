@@ -15,7 +15,11 @@ build (plan in that repo, `docs/fusion/FOUNDATION.md`). MIT licensed, like upstr
 - Own module id (`a84a29ae-...`, name "Virtual Desktop (Fusion)"), so the module store never replaces it; the display
   name the module reports stays "Virtual Desktop" (calibration priors are keyed by it). Replace the stock module with
   it, never run both: `install-fusion.ps1` installs into the fusion build only and moves the stock one aside.
-- `fusion-options.json` next to the DLL (written with defaults on first start), all off by default except the ring:
-  `EyelidFix` (lids and brows update whenever the face is tracked, from RealWhyKnot's fork d1862b2) and
-  `EyeValidPrecedenceFix` (stock reads `_eyeAvailable && LeftEyeIsValid || RightEyeIsValid`).
+- Live replay (`TrackingModule.Replay.cs`): while the fork's `tools/fusion/replay_live.py` plays a recording into
+  `Local\VRCFT.Fusion.TrackingReplay.v1`, the module takes its face states from there instead of the Streamer, through
+  the same publish and mapping code, and flags the slots it publishes `Replay` (16). It goes back to the Streamer about a
+  second after the player stops.
+- `fusion-options.json` next to the DLL (written with defaults on first start), all off by default except the ring and
+  replay: `EyelidFix` (lids and brows update whenever the face is tracked, from RealWhyKnot's fork d1862b2),
+  `EyeValidPrecedenceFix` (stock reads `_eyeAvailable && LeftEyeIsValid || RightEyeIsValid`) and `AllowReplay`.
 - Builds against the bundled stock Core (`3rdParty\VRCFaceTracking.Core.dll`), so it still runs on stock VRCFaceTracking.
